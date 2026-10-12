@@ -6,6 +6,7 @@ RUN docker-php-ext-install mysqli \
 
 WORKDIR /var/www/html
 COPY . /var/www/html/
+RUN echo "=== CHECKING WEBSITE FILES ===" && ls -la /var/www/html/ && test -f /var/www/html/index.php && echo "=== INDEX.PHP FOUND ==="
 
 # Apache needs write access to runtime upload folders.
 RUN mkdir -p /var/www/html/uploads/profile_pictures /var/www/html/uploads/voice_messages \
