@@ -6,6 +6,11 @@ RUN docker-php-ext-install mysqli \
 
 WORKDIR /var/www/html
 COPY . /var/www/html/
+
+# Remove blank lines/BOM/whitespace before the opening PHP tag.
+# This prevents "headers already sent" errors on PHP pages that call session_start().
+RUN find /var/www/html -type f -name '*.php' -exec perl -0pi -e 's/\A(?:\xEF\xBB\xBF)?\s*<\?php/<?php/' {} +
+
 RUN echo "=== CHECKING WEBSITE FILES ===" && ls -la /var/www/html/ && test -f /var/www/html/index.php && echo "=== INDEX.PHP FOUND ==="
 
 # Apache needs write access to runtime upload folders.
