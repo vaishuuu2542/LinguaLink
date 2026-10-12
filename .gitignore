@@ -1,6 +1,19 @@
+# Environment / secrets
 .env
 .env.*
 !.env.example
-*.log
+
+# OS / editor files
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Logs / temporary files
+*.log
+*.tmp
+
+# Runtime uploads (keep existing sample/project assets in the repository)
+uploads/voice_messages/*
+!uploads/voice_messages/.gitkeep
