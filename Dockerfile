@@ -8,9 +8,8 @@ WORKDIR /var/www/html
 COPY . /var/www/html/
 
 # Remove accidental whitespace/BOM before the opening PHP tag.
-# Without this, session_start() and header() can fail with
-# "headers already sent" on affected PHP pages.
-RUN find /var/www/html -type f -name '*.php' -exec perl -pi -e 's/^\x{FEFF}?[\s\r\n]*<\?php/<?php/' {} +
+# Use whole-file mode so leading blank lines are removed reliably.
+RUN find /var/www/html -type f -name '*.php' -exec perl -0777 -pi -e 's/\A(?:\x{FEFF}|[\x20\t\r\n])+<\?php/<?php/' {} +
 
 RUN echo "=== CHECKING WEBSITE FILES ===" && ls -la /var/www/html/ && test -f /var/www/html/index.php && echo "=== INDEX.PHP FOUND ==="
 
