@@ -15,6 +15,9 @@ RUN find /var/www/html -type f -name '*.php' -exec perl -0777 -pi -e 's/\A(?:\x{
 # query has no aggregate, so DISTINCT is the correct de-duplication method.
 RUN perl -0pi -e 's/SELECT\s+CASE\s+WHEN sender_id = \? THEN receiver_id\s+ELSE sender_id\s+END AS partner_id\s+FROM connection_requests\s+WHERE status = '\''accepted'\''\s+AND \(sender_id = \? OR receiver_id = \?\)\s+GROUP BY\s+CASE\s+WHEN sender_id = \? THEN receiver_id\s+ELSE sender_id\s+END/SELECT DISTINCT CASE WHEN sender_id = ? THEN receiver_id ELSE sender_id END AS partner_id FROM connection_requests WHERE status = '\''accepted'\'' AND (sender_id = ? OR receiver_id = ?)/s' /var/www/html/messages.php
 
+# The DISTINCT rewrite removes one SQL placeholder from messages.php.
+RUN perl -0pi -e 's/\$stmt->bind_param\(\s*"iiiiii",\s*\$current_user_id,\s*\$current_user_id,\s*\$current_user_id,\s*\$current_user_id,\s*\$current_user_id,\s*\$current_user_id\s*\);/\$stmt->bind_param("iiiii", \$current_user_id, \$current_user_id, \$current_user_id, \$current_user_id, \$current_user_id);/s' /var/www/html/messages.php
+
 RUN echo "=== CHECKING WEBSITE FILES ===" && ls -la /var/www/html/ && test -f /var/www/html/index.php && echo "=== INDEX.PHP FOUND ==="
 
 # Apache needs write access to runtime upload folders.
